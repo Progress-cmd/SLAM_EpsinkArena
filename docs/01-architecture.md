@@ -126,3 +126,92 @@ classDiagram
     Player --|> Account
     Admin --|> Account
 ```
+# Modèle Physique de Données (MariaDB)
+```mermaid
+erDiagram
+    account {
+        int id PK "AUTO_INCREMENT"
+        varchar(50) firstname
+        varchar(50) lastname
+        varchar(255) mail UK
+        varchar(255) password_hash
+    }
+    player {
+        int account_id PK, FK
+        varchar(50) pseudo UK
+        boolean is_banned "DEFAULT 0"
+    }
+    admin {
+        int account_id PK, FK
+    }
+    game {
+        int id PK "AUTO_INCREMENT"
+        varchar(100) name
+        tinyint nb_player_min
+        tinyint nb_player_max
+        varchar(100) editor
+    }
+    tournament {
+        int id PK "AUTO_INCREMENT"
+        int game_id FK
+        varchar(100) name
+        date date_start
+        date date_end
+        enum status "draft, registration, closed, ongoing, finished, cancelled"
+        smallint nb_team_min
+        smallint nb_team_max
+        tinyint team_format
+    }
+    team {
+        int id PK "AUTO_INCREMENT"
+        int captain_id FK "vers player"
+        varchar(100) name
+        varchar(10) tag
+        datetime created_at
+    }
+    member {
+        int player_id PK, FK
+        int team_id PK, FK
+        boolean is_active "DEFAULT 1"
+        datetime added_at
+    }
+    registration {
+        int id PK "AUTO_INCREMENT"
+        int tournament_id FK "UNIQUE avec team_id"
+        int team_id FK
+        enum status "pending, accepted, refused, withdrawn"
+        datetime created_at
+        datetime validated_at "NULL"
+        smallint seed "NULL"
+    }
+    game_match {
+        int id PK "AUTO_INCREMENT"
+        enum phase "qualification, bracket"
+        tinyint round "1 = premier tour"
+        enum status "scheduled, ongoing, finished"
+        datetime date
+    }
+    versus {
+        int match_id PK, FK
+        int registration_id PK, FK
+        float result "NULL"
+    }
+    versus_player {
+        int match_id PK, FK "UNIQUE avec player_id"
+        int registration_id PK, FK
+        int player_id PK, FK
+    }
+
+    account ||--o| player : "est"
+    account ||--o| admin : "est"
+    game ||--o{ tournament : "propose"
+    tournament ||--o{ registration : "reçoit"
+    team ||--o{ registration : "s'inscrit"
+    player ||--o{ team : "capitaine"
+    player ||--o{ member : "rejoint"
+    team ||--o{ member : "regroupe"
+    game_match ||--|{ versus : "2 camps"
+    registration ||--o{ versus : "joue"
+    versus ||--|{ versus_player : "aligne"
+    player ||--o{ versus_player : "participe"
+```
