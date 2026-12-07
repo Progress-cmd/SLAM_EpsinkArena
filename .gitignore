@@ -1,0 +1,18 @@
+# Fichiers communs à tout le dépôt.
+# Les fichiers propres à chaque application sont dans portail/.gitignore et regie/.gitignore.
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.fleet/
+
+# Système
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Variables d'environnement locales (secrets, identifiants personnels)
+.env.local
+.env.*.local
