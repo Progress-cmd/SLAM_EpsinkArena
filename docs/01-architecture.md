@@ -135,20 +135,21 @@ erDiagram
         varchar(50) lastname
         varchar(255) mail UK
         varchar(255) password_hash
+        varchar(20) type "player ou admin"
     }
     player {
-        int account_id PK, FK
+        int id PK, FK "vers account"
         varchar(50) pseudo UK
         boolean is_banned "DEFAULT 0"
     }
     admin {
-        int account_id PK, FK
+        int id PK, FK "vers account"
     }
     game {
         int id PK "AUTO_INCREMENT"
         varchar(100) name
-        tinyint nb_player_min
-        tinyint nb_player_max
+        smallint nb_player_min
+        smallint nb_player_max
         varchar(100) editor
     }
     tournament {
@@ -160,7 +161,7 @@ erDiagram
         enum status "draft, registration, closed, ongoing, finished, cancelled"
         smallint nb_team_min
         smallint nb_team_max
-        tinyint team_format
+        smallint team_format
     }
     team {
         int id PK "AUTO_INCREMENT"
@@ -187,18 +188,18 @@ erDiagram
     game_match {
         int id PK "AUTO_INCREMENT"
         enum phase "qualification, bracket"
-        tinyint round "1 = premier tour"
+        smallint round "1 = premier tour"
         enum status "scheduled, ongoing, finished"
         datetime date
     }
     versus {
-        int match_id PK, FK
-        int registration_id PK, FK
-        float result "NULL"
+        int id PK "AUTO_INCREMENT"
+        int match_id FK "UNIQUE avec registration_id"
+        int registration_id FK
+        double result "NULL"
     }
     versus_player {
-        int match_id PK, FK "UNIQUE avec player_id"
-        int registration_id PK, FK
+        int versus_id PK, FK
         int player_id PK, FK
     }
 
